@@ -74,7 +74,7 @@ def _password_hash(password: str, salt: bytes) -> bytes:
     if len(password.encode("utf-8")) > 1024:
         raise ValueError("Passphrase is too long.")
     return hashlib.scrypt(password.encode("utf-8"), salt=salt, n=PASSWORD_N,
-                           r=PASSWORD_R, p=PASSWORD_P, dklen=32)
+                           r=PASSWORD_R, p=PASSWORD_P, dklen=32,\n                           maxmem=128 * 1024 * 1024)
 
 def _open(root: str | Path) -> sqlite3.Connection:
     path = Path(root).expanduser().resolve()
