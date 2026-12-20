@@ -18,7 +18,7 @@ Network listeners, sync transports, and third-party integrations remain disabled
 ## Implemented in this increment
 
 - Tenant, user, membership, invitation, session, usage, and tenant-audit tables.
-- One-time first-owner bootstrap per library.
+- One-time first-owner bootstrap per library, followed by owner-authorized creation of additional independent tenants.
 - Scrypt password hashing with unique random salt and constant-time verifier comparison.
 - Opaque random session tokens; only SHA-256 token digests are stored.
 - Tenant-scoped authentication; a user must be an active member of the selected active tenant.
