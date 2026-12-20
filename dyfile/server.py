@@ -41,8 +41,8 @@ def create_server(vault: str | Path, password: str, host: str = "127.0.0.1", por
         sys_version = ""
 
         def log_message(self, fmt, *args):
-            # Avoid logging request targets, query strings, or credentials.
-            print(f"DyFile local service: {self.address_string()} {fmt % args}", flush=True)
+            # Do not log paths, search terms, filenames, or request headers.
+            return
 
         def _headers_safe(self):
             expected = f"127.0.0.1:{self.server.server_port}"
