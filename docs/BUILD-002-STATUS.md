@@ -22,3 +22,11 @@
 | Production release | Not approved | Requires all release gates |
 
 The local service is deliberately bound to 127.0.0.1 and is not a network synchronization endpoint. It continues to serve the legacy single-library UI data plane; tenant storage is implemented as a separate authenticated service layer and is not yet wired into the HTTP API or DyView. Multi-user access remains disabled until identity/session authentication is connected end-to-end, all data-plane operations use the tenant store, migration/rollback is implemented, and the complete test matrix passes. No network pairing or Android deployment is claimed.
+
+## IP and release authorization gate
+
+- Proprietary-use terms: documented in `docs/IP-OWNERSHIP-AND-USE.md` (DT-DYFILE-IP-001).
+- Public-use authorization: not granted by this repository or by possession of source/build artifacts.
+- Required third-party authorization: both a current DYID IP License Number and separate written permission/license signed by Matt Dyer, with explicit scope.
+- Runtime DYID license validation/enforcement: **not implemented**. The documentation is a notice and release-policy gate, not a technical DRM or authorization control.
+- Third-party dependency licensing: remains independent and must be audited before any distribution.
