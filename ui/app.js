@@ -80,7 +80,15 @@ function renderAssets(payload) {
       name.textContent = asset.name;
       const meta = document.createElement("small");
       meta.textContent = formatBytes(asset.size) + " · " + asset.asset_id.slice(0, 12);
-      row.append(name, meta);
+      const actions = document.createElement("div");
+      actions.className = "asset-actions";
+      const exportButton = document.createElement("button");
+      exportButton.type = "button";
+      exportButton.className = "button secondary asset-export";
+      exportButton.textContent = "Export";
+      exportButton.addEventListener("click", () => downloadAsset(asset, exportButton));
+      actions.append(exportButton);
+      row.append(name, meta, actions);
       list.append(row);
     }
   };
@@ -91,6 +99,35 @@ function renderAssets(payload) {
   });
   wrap.append(search, summary, list);
   document.querySelector(".main-panel").append(wrap);
+}
+async function downloadAsset(asset, button) {
+  if (!token) return;
+  const original = button.textContent;
+  button.disabled = true;
+  button.textContent = "Verifying…";
+  try {
+    const response = await fetch("/v1/assets/" + encodeURIComponent(asset.asset_id) + "/export", {
+      headers: {"Authorization": "Bearer " + token},
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Export failed (" + response.status + ").");
+    const blob = await response.blob();
+    if (blob.size !== asset.size) throw new Error("Export length did not match the library manifest.");
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = asset.name;
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    button.textContent = "Exported";
+  } catch (error) {
+    window.alert(error.message);
+    button.textContent = original;
+  } finally {
+    button.disabled = false;
+  }
 }
 async function refresh() {
   if (!token) {
@@ -157,6 +194,46 @@ byId("connect-button").addEventListener("click", async () => {
     setState(false, error.message);
     window.alert(error.message);
   }
+});
+byId("import-button").addEventListener("click", () => {
+  if (!token) return;
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.multiple = true;
+  picker.addEventListener("change", async () => {
+    const files = [...(picker.files || [])];
+    if (!files.length) return;
+    const button = byId("import-button");
+    button.disabled = true;
+    try {
+      for (const file of files) {
+        if (file.size > 256 * 1024 * 1024) throw new Error(file.name + " exceeds the 256 MiB per-file import limit.");
+        button.textContent = "Importing " + file.name + "…";
+        const response = await fetch("/v1/import", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/octet-stream",
+            "X-DyFile-Filename": encodeURIComponent(file.name)
+          },
+          body: file,
+          cache: "no-store"
+        });
+        if (!response.ok) {
+          const problem = await response.json().catch(() => ({}));
+          throw new Error("Import failed for " + file.name + ": " + (problem.error || response.status));
+        }
+      }
+      await refresh();
+      show("files");
+    } catch (error) {
+      window.alert(error.message);
+    } finally {
+      button.textContent = "＋ Import files";
+      button.disabled = !token;
+    }
+  }, {once: true});
+  picker.click();
 });
 byId("refresh-button").addEventListener("click", refresh);
 byId("theme-toggle").addEventListener("click", () => {
