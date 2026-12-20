@@ -77,6 +77,35 @@ def _open_name(tenant_key: bytes, tenant_id: str, asset_id: str, ciphertext: byt
         raise TenantStorageError("Asset metadata authentication failed.") from exc
 
 
+def _install_exclusive(temp: Path, target: Path) -> None:
+    """Atomically publish a same-volume file without replacing an existing path."""
+    try:
+        os.link(temp, target)
+        temp.unlink()
+        return
+    except FileExistsError:
+        raise TenantStorageError("Destination already exists.")
+    except OSError:
+        # Filesystems without hard-link support use an exclusive-create copy.
+        descriptor = None
+        try:
+            descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(descriptor, "wb") as output, temp.open("rb") as source:
+                descriptor = None
+                shutil.copyfileobj(source, output, length=1024 * 1024)
+                output.flush()
+                os.fsync(output.fileno())
+            temp.unlink()
+        except Exception:
+            if descriptor is not None:
+                os.close(descriptor)
+            try:
+                target.unlink()
+            except FileNotFoundError:
+                pass
+            raise
+
+
 def _tenant_schema(conn: sqlite3.Connection) -> None:
     conn.executescript("""
     CREATE TABLE IF NOT EXISTS tenant_objects (
@@ -156,6 +185,8 @@ def tenant_import_file(root: str | Path, session_token: str, source: str | Path,
             (principal.tenant_id, object_id),
         ).fetchone()
         if existing is None:
+            if shutil.disk_usage(root_path).free < size + 64 * 1024 * 1024:
+                raise TenantStorageError("Insufficient free disk space for a safe import.")
             pending = conn.execute(
                 "SELECT COALESCE(SUM(reserved_bytes),0) AS total FROM tenant_reservations WHERE tenant_id=?",
                 (principal.tenant_id,),
@@ -199,7 +230,7 @@ def tenant_import_file(root: str | Path, session_token: str, source: str | Path,
                     raise SourceChangedError("Source changed during tenant import.")
                 if destination.exists():
                     raise TenantStorageError("An unindexed tenant object already occupies the destination.")
-                os.replace(temp, destination)
+                _install_exclusive(temp, destination)
             finally:
                 if temp.exists():
                     temp.unlink()
@@ -324,7 +355,7 @@ def tenant_export_asset(root: str | Path, session_token: str, asset_id: str,
                 _decrypt(root_path / row["path"], out, row["object_id"], row["size"], tenant_key)
                 out.flush()
                 os.fsync(out.fileno())
-            os.replace(temp, target)
+            _install_exclusive(temp, target)
         finally:
             if temp.exists():
                 temp.unlink()
