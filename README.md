@@ -24,7 +24,7 @@ Build 001 provides a local encrypted file-library foundation. Build 002 adds the
 - Membership revocation and session invalidation.
 - Tenant usage/quota metadata foundation and tenant audit records.
 
-## Critical security limitation
+### DyView shell preview\n\nThe static shell can be previewed locally without a cloud service:\n\n\`\`\`powershell\npy -m http.server 8080 --directory ui\n\`\`\`\n\nOpen the local server address in a browser. The UI will clearly report that the core service is disconnected; import, device discovery, and data operations remain disabled until authenticated service integration is implemented.\n\n## Critical security limitation
 
 The original Build 001 file catalog and object APIs are still single-library scoped. The new identity module is not permission to expose those APIs to multiple users. Do not run DyFile as a network service or connect sync/connectors until tenant-keyed storage and enforcement are complete. See [Build 002 engineering record](docs/DT-DYFILE-BUILD-002.md).
 
