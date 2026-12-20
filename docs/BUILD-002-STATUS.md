@@ -9,16 +9,16 @@
 | Tenant-scoped login/session | Implemented in source; tests added | New |
 | RBAC capability checks | Implemented in source; tests added | New |
 | Invitations/revocation | Implemented in source; tests added | New |
-| Tenant-safe object storage | Not implemented | Release blocker |
+| Tenant-scoped encrypted object store | Implemented in new `dyfile/tenant_store.py`; tenant-derived object keys, tenant-specific object paths, composite tenant/object keys, quota reservation and encrypted filenames; automated tests added; CI currently failing and requires diagnosis | Implemented, not yet accepted |
 | DyView static shell | Implemented in source; served by local service | Shell increment |
-| Authenticated local read service | Implemented in source; loopback-only; bearer token; read-only routes | New vertical slice; CI pending |
+| Authenticated local service | Implemented in source; loopback-only; bearer token; bounded import and verified export; origin and filename checks; automated tests added; CI currently failing and requires diagnosis | Implemented, not yet accepted |
 | Live managed asset listing | UI reads actual local catalog through authenticated API | New vertical slice; CI pending |
 | Live library status | UI reads actual local status through authenticated API | New vertical slice; CI pending |
 | Audit-chain verification view | UI reads verification result through authenticated API | New vertical slice; CI pending |
-| Import through UI/API | Not implemented | Next data-plane increment |
+| Import through UI/API | Implemented in source; raw streaming uploads capped at 256 MiB, staging cleanup, source copy-only; tests added | Implemented, not yet accepted |
 | Android client | Not implemented | Release blocker |
 | DyMesh pairing and network sync | Not implemented; intentionally disabled | Security gate |
 | Device deployment | Not performed | Requires physical hardware testing |
 | Production release | Not approved | Requires all release gates |
 
-The local service is deliberately bound to 127.0.0.1 and is not a network synchronization endpoint. It must not be used as a multi-user service. The identity module remains separate from the Build 001 single-library data plane; tenant-keyed encrypted storage, composite tenant/resource constraints, per-tenant keys, quotas and isolation tests remain mandatory before multi-user file access.
+The local service is deliberately bound to 127.0.0.1 and is not a network synchronization endpoint. It continues to serve the legacy single-library UI data plane; tenant storage is implemented as a separate authenticated service layer and is not yet wired into the HTTP API or DyView. Multi-user access remains disabled until identity/session authentication is connected end-to-end, all data-plane operations use the tenant store, migration/rollback is implemented, and the complete test matrix passes. No network pairing or Android deployment is claimed.
