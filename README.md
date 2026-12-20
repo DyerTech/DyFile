@@ -65,6 +65,6 @@ Build 001 local-library use remains available through the `dyfile` CLI. Never pl
 
 DyFile is designed for independently versioned application modules, additive database migrations, tenant-scoped configuration, signed update packages, and declarative capability-scoped plugins. The signed update manager and plugin runtime are future release gates; the architecture does not claim they are implemented today.
 
-## Ownership and third-party notices
+## Proprietary IP and restricted use
 
-Project originator/owner attribution: Matt Dyer / Dyer-Tech. Third-party dependencies retain their respective licenses. This attribution is provenance metadata, not legal advice or a guarantee of rights beyond applicable law.
+DyFile is a private, proprietary Dyer-Tech project and is not approved for public use, deployment, distribution, resale, sublicensing, or derivative use. Any third-party use requires **both** a current DYID IP License Number issued or recognized by Matt Dyer / Dyer-Tech **and** separate written permission or a license instrument signed by Matt Dyer that defines the authorized scope. A license number alone, repository access, or possession of a copy grants no use rights. All rights in original DyFile materials owned or controlled by Matt Dyer / Dyer-Tech are reserved. Third-party and open-source components remain governed by their own licenses; they are not claimed as Dyer-Tech-owned IP. See [DT-DYFILE-IP-001 — Proprietary IP and Restricted-Use Terms](docs/IP-OWNERSHIP-AND-USE.md). This project notice is not a substitute for a lawyer-reviewed license agreement.
