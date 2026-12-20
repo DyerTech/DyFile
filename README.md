@@ -24,25 +24,25 @@ The following remain release gates and must not be represented as implemented: D
 
 ## Runtime
 Python 3.11+. Install:
-```powershell
+\`\`\`powershell
 py -3.11 -m venv .venv
-.venv\\Scripts\\Activate.ps1
+.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e ".[test]"
 pytest
-```
+\`\`\`
 
 Initialize:
-```powershell
-dyfile --vault "$env:USERPROFILE\\DyFileLibrary" init --name "Galaxy Book Pro"
-```
+\`\`\`powershell
+dyfile --vault "$env:USERPROFILE\DyFileLibrary" init --name "Galaxy Book Pro"
+\`\`\`
 Then import, search, verify and export:
-```powershell
-dyfile --vault "$env:USERPROFILE\\DyFileLibrary" import "C:\\Users\\You\\Documents\\example.pdf"
-dyfile --vault "$env:USERPROFILE\\DyFileLibrary" list --search "example"
-dyfile --vault "$env:USERPROFILE\\DyFileLibrary" status
-dyfile --vault "$env:USERPROFILE\\DyFileLibrary" audit-verify
-```
+\`\`\`powershell
+dyfile --vault "$env:USERPROFILE\DyFileLibrary" import "C:\Users\You\Documents\example.pdf"
+dyfile --vault "$env:USERPROFILE\DyFileLibrary" list --search "example"
+dyfile --vault "$env:USERPROFILE\DyFileLibrary" status
+dyfile --vault "$env:USERPROFILE\DyFileLibrary" audit-verify
+\`\`\`
 
 ## Data and security notes
 Content objects are encrypted. SQLite metadata, filenames and source path hints are not encrypted in this build. There is no network listener or cross-device sync. Losing the passphrase means losing access. Keep an independent backup; do not use this build as the only copy of important data. No independent security audit has been performed.
