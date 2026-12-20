@@ -40,7 +40,7 @@ dyfile --vault "$HOME/DyFileLibrary" serve
 
 Enter the library passphrase when prompted. The service validates the passphrase before listening, binds only to 127.0.0.1, and prints a one-time bearer token. Open http://127.0.0.1:8741 on the same device, select **Connect local service**, and paste the token. The token remains in the current browser tab's session storage; stopping the service revokes it.
 
-The current service exposes read-only managed asset listing, filename filtering, library status, and audit-chain verification. UI import/export, collections, device pairing, synchronization, and multi-user file access are not enabled.
+The local service exposes authenticated managed-asset listing, filename filtering, library status, audit-chain verification, bounded copy-only file import (256 MiB per file), and verified decrypted export. Import and export are enabled in DyView. Collections, device pairing, synchronization, and multi-user file access are not enabled. The separate tenant storage foundation is not yet connected to this UI/API; do not treat the current local service as multi-tenant.
 
 See [Local service contract and security boundary](docs/LOCAL-SERVICE.md).
 
