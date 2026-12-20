@@ -34,7 +34,7 @@ def test_health_is_non_sensitive_and_available(local_service):
     base, _ = local_service
     with urlopen(base + "/health") as response:
         payload = json.loads(response.read())
-    assert payload == {"service": "dyfile-local", "state": "ready", "api_version": 1}
+    assert payload == {"service": "dyfile-local", "state": "ready", "api_version": 2}
 
 
 def test_assets_require_bearer_and_return_real_library_data(local_service):
