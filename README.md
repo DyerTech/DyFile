@@ -24,15 +24,25 @@ Build 001 provides a local encrypted file-library foundation. Build 002 adds the
 - Membership revocation and session invalidation.
 - Tenant usage/quota metadata foundation and tenant audit records.
 
-### DyView shell preview
+### Run the authenticated local DyView workspace
 
-The static shell can be previewed locally without a cloud service:
+After installing the package, initialize a library once if you do not already have one:
 
-\`\`\`powershell
-py -m http.server 8080 --directory ui
-\`\`\`
+```powershell
+dyfile --vault "$HOME/DyFileLibrary" init
+```
 
-Open the local server address in a browser. The UI will clearly report that the core service is disconnected; import, device discovery, and data operations remain disabled until authenticated service integration is implemented.
+Start the local workspace:
+
+```powershell
+dyfile --vault "$HOME/DyFileLibrary" serve
+```
+
+Enter the library passphrase when prompted. The service validates the passphrase before listening, binds only to 127.0.0.1, and prints a one-time bearer token. Open http://127.0.0.1:8741 on the same device, select **Connect local service**, and paste the token. The token remains in the current browser tab's session storage; stopping the service revokes it.
+
+The current service exposes read-only managed asset listing, filename filtering, library status, and audit-chain verification. UI import/export, collections, device pairing, synchronization, and multi-user file access are not enabled.
+
+See [Local service contract and security boundary](docs/LOCAL-SERVICE.md).
 
 ## Critical security limitation
 
