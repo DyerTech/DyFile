@@ -197,6 +197,37 @@ def bootstrap_owner(root: str | Path, tenant_name: str, email: str,
     finally:
         conn.close()
 
+
+def create_tenant(root: str | Path, owner_token: str, tenant_name: str,
+                  quota_bytes: int = 10 * 1024**3) -> str:
+    """Create an additional tenant owned by the authenticated tenant owner."""
+    principal = authorize(root, owner_token, "tenant:manage")
+    name = tenant_name.strip()
+    if not name or len(name) > 120:
+        raise ValueError("Tenant name must contain 1–120 characters.")
+    if quota_bytes < 0:
+        raise ValueError("Quota cannot be negative.")
+    tenant_id, now = uuid.uuid4().hex, _now()
+    conn = _open(root)
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("INSERT INTO tenants VALUES(?,?, 'active', ?, ?)",
+                     (tenant_id, name, quota_bytes, now))
+        conn.execute("INSERT INTO memberships VALUES(?,?, 'tenant_owner','active',?)",
+                     (tenant_id, principal.user_id, now))
+        conn.execute("INSERT INTO tenant_usage VALUES(?,0,0,?)", (tenant_id, now))
+        _audit(conn, tenant_id, principal.user_id, "tenant.created", tenant_id,
+               '{"created_by_tenant":"' + principal.tenant_id + '"}')
+        conn.commit()
+        return tenant_id
+    except Exception:
+        if conn.in_transaction:
+            conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def authenticate(root: str | Path, tenant_id: str, email: str,
                  password: str, ttl_seconds: int = SESSION_TTL_SECONDS) -> str:
     """Authenticate one user in one tenant and return a one-time opaque token."""
