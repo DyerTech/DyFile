@@ -75,3 +75,55 @@ def test_server_serves_local_dyview_assets(local_service):
         page = response.read().decode("utf-8")
     assert "DyFile" in page
     assert "https://" not in page
+
+
+def test_authenticated_import_copies_bytes_and_preserves_upload_source(local_service, tmp_path):
+    base, token = local_service
+    source = tmp_path / "new-report.txt"
+    source.write_bytes(b"DyFile import API\x00payload")
+    original = source.read_bytes()
+    request = Request(
+        base + "/v1/import",
+        data=original,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/octet-stream",
+            "X-DyFile-Filename": "new-report.txt",
+            "Origin": base,
+        },
+        method="POST",
+    )
+    with urlopen(request) as response:
+        payload = json.loads(response.read())
+        assert response.status == 201
+    assert payload["name"] == "new-report.txt"
+    assert payload["size"] == len(original)
+    assert payload["source_policy"] == "copy-only"
+    assert source.read_bytes() == original
+
+
+def test_export_returns_authenticated_verified_original_bytes(local_service):
+    base, token = local_service
+    headers = {"Authorization": f"Bearer {token}"}
+    with urlopen(Request(base + "/v1/assets", headers=headers)) as response:
+        asset = json.loads(response.read())["items"][0]
+    request = Request(base + f"/v1/assets/{asset['asset_id']}/export", headers=headers)
+    with urlopen(request) as response:
+        exported = response.read()
+        assert response.status == 200
+        assert response.headers["Content-Disposition"].endswith("source.txt")
+    assert exported == b"local service acceptance"
+
+
+def test_import_rejects_cross_origin_and_unsafe_filename(local_service):
+    base, token = local_service
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/octet-stream",
+        "X-DyFile-Filename": "../escape.txt",
+        "Origin": "http://evil.invalid",
+    }
+    request = Request(base + "/v1/import", data=b"nope", headers=headers, method="POST")
+    with pytest.raises(HTTPError) as denied:
+        urlopen(request)
+    assert denied.value.code == 403
