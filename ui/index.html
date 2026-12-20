@@ -12,9 +12,7 @@
 <body>
   <div class="app-frame">
     <aside class="sidebar" aria-label="Primary navigation">
-      <a class="brand" href="#home" aria-label="DyFile home">
-        <span class="brand-mark">D</span><span><strong>DyFile</strong><small>DYVIEW WORKSPACE</small></span>
-      </a>
+      <a class="brand" href="#home" aria-label="DyFile home"><span class="brand-mark">D</span><span><strong>DyFile</strong><small>DYVIEW WORKSPACE</small></span></a>
       <div class="workspace-label">WORKSPACE</div>
       <nav id="primary-nav">
         <button class="nav-item active" data-view="home"><span>⌂</span>Overview</button>
@@ -29,42 +27,40 @@
         <button class="nav-item" data-view="integrations"><span>⌘</span>Integrations</button>
         <button class="nav-item" data-view="settings"><span>⚙</span>Settings</button>
       </nav>
-      <div class="sidebar-footer">
-        <div class="connection-indicator"><i></i><span>Local shell available</span></div>
-        <div class="sidebar-version">DYFILE BUILD 002 · ALPHA</div>
-      </div>
+      <div class="sidebar-footer"><div class="connection-indicator"><i></i><span>Local shell available</span></div><div class="sidebar-version">DYFILE BUILD 002 · ALPHA</div></div>
     </aside>
     <main class="main">
       <header class="topbar">
         <div class="breadcrumbs"><span>DyFile</span><b>/</b><strong id="crumb">Overview</strong></div>
         <div class="top-actions">
           <span class="service-state" id="service-state"><i></i> Core service not connected</span>
+          <button class="button secondary" id="connect-button">Connect local service</button>
           <button class="icon-button" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">◐</button>
           <button class="profile-button" title="Local profile">MD</button>
         </div>
       </header>
       <section class="content">
         <div class="page-heading">
-          <div><div class="eyebrow" id="eyebrow">YOUR SOVEREIGN WORKSPACE</div><h1 id="page-title">Good evening.</h1><p id="page-description">Your files, devices and operations — in one controlled workspace.</p></div>
-          <div class="heading-actions"><button class="button secondary" id="refresh-button">↻ Refresh status</button><button class="button primary" id="import-button" disabled title="Connect the DyFile core service to enable imports">＋ Import files</button></div>
+          <div><div class="eyebrow" id="eyebrow">YOUR SOVEREIGN WORKSPACE</div><h1 id="page-title">Your workspace.</h1><p id="page-description">Your files, library health and operations — in one controlled workspace.</p></div>
+          <div class="heading-actions"><button class="button secondary" id="refresh-button">↻ Refresh status</button><button class="button primary" id="import-button" disabled title="File import is not exposed by the read-only local service yet">＋ Import files</button></div>
         </div>
-        <div class="notice" role="status"><span class="notice-icon">i</span><div><strong>DyView shell is online. Storage service is not connected.</strong><p>This interface does not invent file counts or device status. Connect the authenticated local DyFile service to enable data operations.</p></div><span class="notice-tag">SAFE MODE</span></div>
+        <div class="notice" role="status"><span class="notice-icon">i</span><div><strong>DyView local workspace.</strong><p>Connect to the authenticated loopback service to load actual library data. The service is local-only and does not expose a LAN listener.</p></div><span class="notice-tag">LOCAL-FIRST</span></div>
         <div class="metric-grid" id="metric-grid">
-          <article class="metric-card"><div class="metric-label">LIBRARY ASSETS <span>↗</span></div><div class="metric-value">—</div><div class="metric-foot">Awaiting authorized service</div></article>
-          <article class="metric-card"><div class="metric-label">CONNECTED DEVICES <span>⌁</span></div><div class="metric-value">—</div><div class="metric-foot">Discovery is disabled</div></article>
-          <article class="metric-card"><div class="metric-label">STORAGE HEALTH <span>◈</span></div><div class="metric-value">—</div><div class="metric-foot">No disk telemetry loaded</div></article>
-          <article class="metric-card"><div class="metric-label">SECURITY POSTURE <span>⬡</span></div><div class="metric-value status-text">Unverified</div><div class="metric-foot">Awaiting signed service status</div></article>
+          <article class="metric-card"><div class="metric-label">LIBRARY ASSETS <span>↗</span></div><div class="metric-value" id="metric-assets">—</div><div class="metric-foot">Awaiting authorized service</div></article>
+          <article class="metric-card"><div class="metric-label">UNIQUE OBJECTS <span>⌁</span></div><div class="metric-value" id="metric-objects">—</div><div class="metric-foot">Encrypted content objects</div></article>
+          <article class="metric-card"><div class="metric-label">LOGICAL STORAGE <span>◈</span></div><div class="metric-value" id="metric-storage">—</div><div class="metric-foot">Managed library bytes</div></article>
+          <article class="metric-card"><div class="metric-label">AUDIT CHAIN <span>⬡</span></div><div class="metric-value status-text" id="metric-audit">Unverified</div><div class="metric-foot">Awaiting local verification</div></article>
         </div>
         <div class="section-row"><div><div class="eyebrow">WORKSPACE CONTROL</div><h2 id="section-title">Your workspace</h2></div><span class="muted" id="section-hint">No live data has been requested</span></div>
         <div class="workspace-grid" id="workspace-grid">
           <article class="panel main-panel">
-            <div class="panel-head"><div><h3 id="panel-title">Recent activity</h3><p id="panel-subtitle">A verified event stream will appear here when the core service is connected.</p></div><span class="panel-icon">◷</span></div>
-            <div class="empty-state"><div class="empty-symbol">⌁</div><strong>Waiting for your workspace</strong><p>DyView will show verified file changes, imports, device events and recovery actions here.</p></div>
+            <div class="panel-head"><div><h3 id="panel-title">Library overview</h3><p id="panel-subtitle">Live values are loaded only from the authenticated local service.</p></div><span class="panel-icon">◷</span></div>
+            <div class="empty-state"><div class="empty-symbol">⌁</div><strong>Waiting for your workspace</strong><p>Connect the local service to browse actual managed assets and inspect library status.</p></div>
           </article>
           <article class="panel side-panel">
             <div class="panel-head"><div><h3>Quick access</h3><p>Workspace tools</p></div><span class="panel-icon">⌘</span></div>
             <button class="quick-link" data-view="files"><span class="quick-icon">▤</span><span><strong>Browse files</strong><small>Open your managed library</small></span><b>›</b></button>
-            <button class="quick-link" data-view="devices"><span class="quick-icon">▣</span><span><strong>Manage devices</strong><small>Pair and review trusted devices</small></span><b>›</b></button>
+            <button class="quick-link" data-view="devices"><span class="quick-icon">▣</span><span><strong>Manage devices</strong><small>Device pairing is not enabled</small></span><b>›</b></button>
             <button class="quick-link" data-view="security"><span class="quick-icon">⬡</span><span><strong>Security center</strong><small>Identity, access and integrity</small></span><b>›</b></button>
           </article>
         </div>
