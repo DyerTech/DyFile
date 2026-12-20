@@ -6,6 +6,7 @@ import os
 import re
 import secrets
 import shutil
+import threading
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from mimetypes import guess_type
@@ -22,6 +23,32 @@ STATIC_FILES = {
     "/styles.css": "styles.css",
     "/manifest.webmanifest": "manifest.webmanifest",
 }
+class BoundedLocalHTTPServer(ThreadingHTTPServer):
+    """Bound local request concurrency so a local client cannot spawn unbounded threads."""
+    daemon_threads = True
+    request_queue_size = 32
+
+    def __init__(self, server_address, handler_class):
+        self._request_slots = threading.BoundedSemaphore(16)
+        super().__init__(server_address, handler_class)
+
+    def process_request(self, request, client_address):
+        if not self._request_slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._request_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._request_slots.release()
+
+
 MAX_UPLOAD_BYTES = 256 * 1024 * 1024
 MIN_FREE_BYTES = 256 * 1024 * 1024
 ASSET_ID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -55,6 +82,10 @@ def create_server(vault: str | Path, password: str, host: str = "127.0.0.1", por
     class Handler(BaseHTTPRequestHandler):
         server_version = "DyFileLocal/2"
         sys_version = ""
+
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(30)
 
         def log_message(self, fmt, *args):
             return
@@ -255,8 +286,7 @@ def create_server(vault: str | Path, password: str, host: str = "127.0.0.1", por
         def do_DELETE(self):
             self._json(405, {"error": "method_not_allowed"})
 
-    httpd = ThreadingHTTPServer((host, port), Handler)
-    httpd.daemon_threads = True
+    httpd = BoundedLocalHTTPServer((host, port), Handler)
     httpd.dyfile_token = bearer
     return httpd, bearer
 
