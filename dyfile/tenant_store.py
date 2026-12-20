@@ -53,6 +53,30 @@ def _tenant_key(master_key: bytes, tenant_id: str) -> bytes:
                     hashlib.sha256).digest()
 
 
+def _metadata_key(tenant_key: bytes) -> bytes:
+    return hmac.new(tenant_key, b"DyFile tenant metadata key v1\\x00",
+                    hashlib.sha256).digest()
+
+
+def _seal_name(tenant_key: bytes, tenant_id: str, asset_id: str, name: str) -> bytes:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    nonce = os.urandom(12)
+    aad = bytes.fromhex(tenant_id) + bytes.fromhex(asset_id) + b"asset-name-v1"
+    return nonce + AESGCM(_metadata_key(tenant_key)).encrypt(nonce, name.encode("utf-8"), aad)
+
+
+def _open_name(tenant_key: bytes, tenant_id: str, asset_id: str, ciphertext: bytes) -> str:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    if len(ciphertext) < 28:
+        raise TenantStorageError("Encrypted asset metadata is truncated.")
+    nonce, encrypted = ciphertext[:12], ciphertext[12:]
+    aad = bytes.fromhex(tenant_id) + bytes.fromhex(asset_id) + b"asset-name-v1"
+    try:
+        return AESGCM(_metadata_key(tenant_key)).decrypt(nonce, encrypted, aad).decode("utf-8")
+    except Exception as exc:
+        raise TenantStorageError("Asset metadata authentication failed.") from exc
+
+
 def _tenant_schema(conn: sqlite3.Connection) -> None:
     conn.executescript("""
     CREATE TABLE IF NOT EXISTS tenant_objects (
@@ -69,7 +93,7 @@ def _tenant_schema(conn: sqlite3.Connection) -> None:
         tenant_id TEXT NOT NULL,
         asset_id TEXT NOT NULL,
         object_id TEXT NOT NULL,
-        name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 255),
+        name_cipher BLOB NOT NULL,
         created_at INTEGER NOT NULL,
         PRIMARY KEY(tenant_id,asset_id),
         FOREIGN KEY(tenant_id,object_id)
@@ -203,9 +227,10 @@ def tenant_import_file(root: str | Path, session_token: str, source: str | Path,
                 "UPDATE tenant_usage SET stored_bytes=stored_bytes+?,updated_at=? WHERE tenant_id=?",
                 (size, now, principal.tenant_id),
             )
+        name_cipher = _seal_name(tenant_key, principal.tenant_id, asset_id, src.name)
         conn.execute(
-            "INSERT INTO tenant_assets(tenant_id,asset_id,object_id,name,created_at) VALUES(?,?,?,?,?)",
-            (principal.tenant_id, asset_id, object_id, src.name, now),
+            "INSERT INTO tenant_assets(tenant_id,asset_id,object_id,name_cipher,created_at) VALUES(?,?,?,?,?)",
+            (principal.tenant_id, asset_id, object_id, name_cipher, now),
         )
         conn.execute(
             "UPDATE tenant_usage SET asset_count=asset_count+1,updated_at=? WHERE tenant_id=?",
@@ -241,25 +266,34 @@ def tenant_list_assets(root: str | Path, session_token: str, password: str,
     principal = authorize(root, session_token, "files:read")
     if not isinstance(limit, int) or limit < 1 or limit > 5000:
         raise ValueError("Tenant asset query limit must be between 1 and 5000.")
-    conn, _ = _unlock(Path(root).expanduser().resolve(), password)
+    if query is not None and len(query) > 256:
+        raise ValueError("Search query exceeds 256 characters.")
+    conn, master = _unlock(Path(root).expanduser().resolve(), password)
     try:
         _tenant_schema(conn)
-        sql = ("SELECT a.asset_id,a.object_id,a.name,o.size,a.created_at "
-               "FROM tenant_assets a JOIN tenant_objects o "
-               "ON o.tenant_id=a.tenant_id AND o.object_id=a.object_id "
-               "WHERE a.tenant_id=?")
-        args: list[object] = [principal.tenant_id]
-        if query:
-            if len(query) > 256:
-                raise ValueError("Search query exceeds 256 characters.")
-            sql += " AND a.name LIKE ? ESCAPE '\\\\' COLLATE NOCASE"
-            escaped = query.replace("\\\\", "\\\\\\\\").replace("%", "\\\\%").replace("_", "\\\\_")
-            args.append("%" + escaped + "%")
-        sql += " ORDER BY a.created_at DESC LIMIT ?"
-        args.append(limit)
-        return [_asset(row) for row in conn.execute(sql, args)]
+        tenant_key = _tenant_key(master, principal.tenant_id)
+        rows = conn.execute(
+            "SELECT a.asset_id,a.object_id,a.name_cipher,o.size,a.created_at "
+            "FROM tenant_assets a JOIN tenant_objects o "
+            "ON o.tenant_id=a.tenant_id AND o.object_id=a.object_id "
+            "WHERE a.tenant_id=? ORDER BY a.created_at DESC LIMIT 100001",
+            (principal.tenant_id,),
+        ).fetchall()
+        if len(rows) > 100000:
+            raise TenantStorageError("Tenant metadata search exceeds the bounded scan limit.")
+        needle = query.casefold() if query else None
+        result = []
+        for row in rows:
+            name = _open_name(tenant_key, principal.tenant_id, row["asset_id"], row["name_cipher"])
+            if needle is None or needle in name.casefold():
+                result.append(TenantAsset(row["asset_id"], row["object_id"], name,
+                                          row["size"], row["created_at"]))
+                if len(result) >= limit:
+                    break
+        return result
     finally:
         conn.close()
+
 
 
 def tenant_export_asset(root: str | Path, session_token: str, asset_id: str,
