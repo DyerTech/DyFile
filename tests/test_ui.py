@@ -36,4 +36,5 @@ def test_dyview_has_no_external_runtime_assets():
     assert "https://" not in html + css + js
     assert "@import" not in css
     assert "Core service not connected" in html
-    assert 'id="import-button" disabled' in html
+    assert 'id="import-button"' in html
+    assert 'id="import-button" disabled' not in html
