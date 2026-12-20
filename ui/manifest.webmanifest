@@ -1,0 +1,9 @@
+{
+  "name": "DyFile DyView",
+  "short_name": "DyFile",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0c1118",
+  "theme_color": "#10151d",
+  "description": "Sovereign local-first file workspace"
+}

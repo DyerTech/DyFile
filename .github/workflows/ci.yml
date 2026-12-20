@@ -1,10 +1,13 @@
 name: DyFile CI
 on:
   push:
-    branches: [main]
+    branches: [main, "build-002/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: dyfile-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

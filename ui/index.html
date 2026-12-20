@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="DyFile — sovereign local-first file workspace">
+  <title>DyFile · DyView</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-frame">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand" href="#home" aria-label="DyFile home"><span class="brand-mark">D</span><span><strong>DyFile</strong><small>DYVIEW WORKSPACE</small></span></a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav id="primary-nav">
+        <button class="nav-item active" data-view="home"><span>⌂</span>Overview</button>
+        <button class="nav-item" data-view="files"><span>▤</span>All files</button>
+        <button class="nav-item" data-view="collections"><span>▦</span>Collections</button>
+        <button class="nav-item" data-view="devices"><span>▣</span>Devices</button>
+        <button class="nav-item" data-view="search"><span>⌕</span>DyFind search</button>
+        <div class="workspace-label nav-gap">OPERATIONS</div>
+        <button class="nav-item" data-view="activity"><span>◷</span>Activity</button>
+        <button class="nav-item" data-view="storage"><span>▥</span>Storage health</button>
+        <button class="nav-item" data-view="security"><span>⬡</span>Security</button>
+        <button class="nav-item" data-view="integrations"><span>⌘</span>Integrations</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span>Settings</button>
+      </nav>
+      <div class="sidebar-footer"><div class="connection-indicator"><i></i><span>Local shell available</span></div><div class="sidebar-version">DYFILE BUILD 002 · ALPHA</div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>DyFile</span><b>/</b><strong id="crumb">Overview</strong></div>
+        <div class="top-actions">
+          <span class="service-state" id="service-state"><i></i> Core service not connected</span>
+          <button class="button secondary" id="connect-button">Connect local service</button>
+          <button class="icon-button" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">◐</button>
+          <button class="profile-button" title="Local profile">MD</button>
+        </div>
+      </header>
+      <section class="content">
+        <div class="page-heading">
+          <div><div class="eyebrow" id="eyebrow">YOUR SOVEREIGN WORKSPACE</div><h1 id="page-title">Your workspace.</h1><p id="page-description">Your files, library health and operations — in one controlled workspace.</p></div>
+          <div class="heading-actions"><button class="button secondary" id="refresh-button">↻ Refresh status</button><button class="button primary" id="import-button" title="Import files into the encrypted managed library; original files remain unchanged">＋ Import files</button></div>
+        </div>
+        <div class="notice" role="status"><span class="notice-icon">i</span><div><strong>DyView local workspace.</strong><p>Connect to the authenticated loopback service to load actual library data. The service is local-only and does not expose a LAN listener.</p></div><span class="notice-tag">LOCAL-FIRST</span></div>
+        <div class="metric-grid" id="metric-grid">
+          <article class="metric-card"><div class="metric-label">LIBRARY ASSETS <span>↗</span></div><div class="metric-value" id="metric-assets">—</div><div class="metric-foot">Awaiting authorized service</div></article>
+          <article class="metric-card"><div class="metric-label">UNIQUE OBJECTS <span>⌁</span></div><div class="metric-value" id="metric-objects">—</div><div class="metric-foot">Encrypted content objects</div></article>
+          <article class="metric-card"><div class="metric-label">LOGICAL STORAGE <span>◈</span></div><div class="metric-value" id="metric-storage">—</div><div class="metric-foot">Managed library bytes</div></article>
+          <article class="metric-card"><div class="metric-label">AUDIT CHAIN <span>⬡</span></div><div class="metric-value status-text" id="metric-audit">Unverified</div><div class="metric-foot">Awaiting local verification</div></article>
+        </div>
+        <div class="section-row"><div><div class="eyebrow">WORKSPACE CONTROL</div><h2 id="section-title">Your workspace</h2></div><span class="muted" id="section-hint">No live data has been requested</span></div>
+        <div class="workspace-grid" id="workspace-grid">
+          <article class="panel main-panel">
+            <div class="panel-head"><div><h3 id="panel-title">Library overview</h3><p id="panel-subtitle">Live values are loaded only from the authenticated local service.</p></div><span class="panel-icon">◷</span></div>
+            <div class="empty-state"><div class="empty-symbol">⌁</div><strong>Waiting for your workspace</strong><p>Connect the local service to browse actual managed assets and inspect library status.</p></div>
+          </article>
+          <article class="panel side-panel">
+            <div class="panel-head"><div><h3>Quick access</h3><p>Workspace tools</p></div><span class="panel-icon">⌘</span></div>
+            <button class="quick-link" data-view="files"><span class="quick-icon">▤</span><span><strong>Browse files</strong><small>Open your managed library</small></span><b>›</b></button>
+            <button class="quick-link" data-view="devices"><span class="quick-icon">▣</span><span><strong>Manage devices</strong><small>Device pairing is not enabled</small></span><b>›</b></button>
+            <button class="quick-link" data-view="security"><span class="quick-icon">⬡</span><span><strong>Security center</strong><small>Identity, access and integrity</small></span><b>›</b></button>
+          </article>
+        </div>
+        <footer class="content-footer"><span>Matt Dyer / Dyer-Tech · DyFile</span><span>Local-first by design · No external cloud required</span></footer>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

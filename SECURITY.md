@@ -22,3 +22,7 @@ Report suspected vulnerabilities privately to the project owner before public di
 
 ## Safe operation
 Maintain an independent backup. Do not treat this alpha build as the only copy of important data. Never expose a DyFile library directory to an untrusted user or network share.
+
+## Proprietary access and use
+
+DyFile is a private, proprietary Dyer-Tech project. Public use, public deployment, distribution, commercial operation, sublicensing, or derivative use is not authorized unless the recipient has both a valid DYID IP License Number issued or recognized by Matt Dyer / Dyer-Tech and separate written permission or a license instrument signed by Matt Dyer defining the scope. Repository access is not a license. See [DT-DYFILE-IP-001](docs/IP-OWNERSHIP-AND-USE.md). Third-party components remain subject to their own license terms.

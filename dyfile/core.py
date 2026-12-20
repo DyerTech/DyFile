@@ -96,15 +96,23 @@ def import_file(vault,source,password):
         return Asset(aid,oid,src.name,size,now)
     except Exception: c.rollback(); raise
     finally: c.close()
-def list_assets(vault,password,query=None):
+def list_assets(vault,password,query=None,limit=None):
+    if limit is not None and (not isinstance(limit,int) or limit < 1 or limit > 5000):
+        raise ValueError("Asset query limit must be between 1 and 5000.")
     c,key=_unlock(Path(vault),password)
     try:
         sql="SELECT a.id,a.object_id,a.name,o.size,a.created FROM assets a JOIN objects o ON o.id=a.object_id"
-        args=()
-        if query: sql+=" WHERE a.name LIKE ? COLLATE NOCASE"; args=(f"%{query}%",)
+        args=[]
+        if query:
+            sql+=" WHERE a.name LIKE ? COLLATE NOCASE"
+            args.append(f"%{query}%")
         sql+=" ORDER BY a.created DESC"
+        if limit is not None:
+            sql+=" LIMIT ?"
+            args.append(limit)
         return [Asset(r["id"],r["object_id"],r["name"],r["size"],r["created"]) for r in c.execute(sql,args)]
     finally: c.close()
+
 def _decrypt(path,out,oid,size,key):
     with path.open("rb") as f:
         raw=f.read(HEADER.size)

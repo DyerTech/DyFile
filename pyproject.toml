@@ -18,6 +18,9 @@ test = ["pytest>=8,<9"]
 [project.scripts]
 dyfile = "dyfile.cli:main"
 
+[tool.setuptools]
+packages = ["dyfile"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
