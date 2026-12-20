@@ -85,3 +85,16 @@ def test_revoked_or_invalid_session_cannot_access_tenant_store(tenant_fixture, t
     root, _, _, tenant_b, token_b = tenant_fixture
     with pytest.raises(InvalidCredentials):
         tenant_list_assets(root, "invalid-session-token", LIBRARY_PASSWORD)
+
+
+def test_tenant_export_round_trip_and_no_overwrite(tenant_fixture, tmp_path):
+    root, _, token_a, _, _ = tenant_fixture
+    source = tmp_path / "owned-file.txt"
+    source.write_bytes(b"tenant encrypted round trip")
+    asset = tenant_import_file(root, token_a, source, LIBRARY_PASSWORD)
+    destination = tmp_path / "restored.txt"
+    tenant_export_asset(root, token_a, asset.asset_id, destination, LIBRARY_PASSWORD)
+    assert destination.read_bytes() == source.read_bytes()
+    with pytest.raises(TenantStorageError):
+        tenant_export_asset(root, token_a, asset.asset_id, destination, LIBRARY_PASSWORD)
+    assert destination.read_bytes() == source.read_bytes()
