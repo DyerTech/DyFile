@@ -164,7 +164,6 @@ byId("theme-toggle").addEventListener("click", () => {
   localStorage.setItem("dyfile-theme", document.documentElement.classList.contains("light") ? "light" : "dark");
 });
 if (localStorage.getItem("dyfile-theme") === "light") document.documentElement.classList.add("light");
-byId("import-button").addEventListener("click", () => {});
 setState(false, "Core service not connected");
 show(labels[location.hash.slice(1)] ? location.hash.slice(1) : "home");
 if (token) refresh();
