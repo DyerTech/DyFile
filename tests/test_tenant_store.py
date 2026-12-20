@@ -41,6 +41,16 @@ def test_tenant_storage_isolation_and_tenant_separated_ciphertext(tenant_fixture
     path_b = root / "tenants" / tenant_b / "objects" / b.object_id[:2] / (b.object_id + ".dyobj")
     assert path_a != path_b
     assert path_a.read_bytes() != path_b.read_bytes()
+    import sqlite3
+    connection = sqlite3.connect(root / "dyfile.sqlite3")
+    try:
+        encrypted_names = connection.execute(
+            "SELECT name_cipher FROM tenant_assets WHERE tenant_id=?", (tenant_a,)
+        ).fetchall()
+        assert encrypted_names and b"specification.txt" not in encrypted_names[0][0]
+    finally:
+        connection.close()
+    assert tenant_list_assets(root, token_a, LIBRARY_PASSWORD, query="specification")[0].name == "specification.txt"
     assert source.read_bytes() == b"same exact content for two separate tenants"
 
 
