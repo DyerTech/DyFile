@@ -9,7 +9,7 @@
 | RBAC capability checks | Implemented in source; tests added | New |
 | Invitations/revocation | Implemented in source; tests added | New |
 | Tenant-safe object storage | Not implemented | Release blocker |
-| DyView desktop shell | Not implemented | Release blocker |
+| Static DyView presentation shell | Implemented in source; no backend connection or native packaging | Shell increment complete; integration gate open |
 | Android client | Not implemented | Release blocker |
 | Network sync/connectors | Not implemented; intentionally disabled | Security gate |
 | Device deployment | Not performed | Requires hardware testing |
