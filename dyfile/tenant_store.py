@@ -128,8 +128,8 @@ def _tenant_schema(conn: sqlite3.Connection) -> None:
         FOREIGN KEY(tenant_id,object_id)
             REFERENCES tenant_objects(tenant_id,object_id) ON DELETE RESTRICT
     );
-    CREATE INDEX IF NOT EXISTS tenant_assets_name_idx
-        ON tenant_assets(tenant_id,name COLLATE NOCASE);
+    CREATE INDEX IF NOT EXISTS tenant_assets_created_idx
+        ON tenant_assets(tenant_id,created_at DESC);
     CREATE TABLE IF NOT EXISTS tenant_reservations (
         tenant_id TEXT NOT NULL REFERENCES tenants(id) ON DELETE RESTRICT,
         object_id TEXT NOT NULL CHECK(length(object_id)=64),
