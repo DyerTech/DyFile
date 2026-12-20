@@ -308,15 +308,24 @@ def create_invitation(root: str | Path, owner_token: str, email: str,
 def accept_invitation(root: str | Path, invitation_token: str,
                       password: str) -> tuple[str, str]:
     """Consume an invitation and create or attach the invited identity."""
-    salt = secrets.token_bytes(16)
-    digest = _password_hash(password, salt)
+    token_digest = hashlib.sha256(invitation_token.encode()).digest()
     conn = _open(root)
     try:
+        invitation = conn.execute("""
+            SELECT * FROM invitations WHERE token_digest=? AND consumed_at IS NULL
+              AND expires_at>?
+        """, (token_digest, _now())).fetchone()
+        if invitation is None:
+            raise TenantError("Invitation is invalid, expired, or already used.")
+        # Perform the intentionally expensive password KDF before taking the
+        # write lock, then re-check the invitation inside the transaction.
+        salt = secrets.token_bytes(16)
+        password_digest = _password_hash(password, salt)
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("""
-            SELECT * FROM invitations WHERE token_digest=? AND consumed_at IS NULL
-              AND expires_at>? 
-        """, (hashlib.sha256(invitation_token.encode()).digest(), _now())).fetchone()
+            SELECT * FROM invitations WHERE id=? AND token_digest=?
+              AND consumed_at IS NULL AND expires_at>?
+        """, (invitation["id"], token_digest, _now())).fetchone()
         if row is None:
             raise TenantError("Invitation is invalid, expired, or already used.")
         user = conn.execute("SELECT * FROM users WHERE email=?", (row["email"],)).fetchone()
@@ -324,7 +333,7 @@ def accept_invitation(root: str | Path, invitation_token: str,
         if user is None:
             user_id = uuid.uuid4().hex
             conn.execute("INSERT INTO users VALUES(?,?,?,?, 'active',0,0,?)",
-                         (user_id, row["email"], salt, digest, now))
+                         (user_id, row["email"], salt, password_digest, now))
         else:
             if user["status"] != "active":
                 raise TenantError("This account is disabled.")
@@ -341,7 +350,8 @@ def accept_invitation(root: str | Path, invitation_token: str,
         conn.commit()
         return row["tenant_id"], user_id
     except Exception:
-        conn.rollback()
+        if conn.in_transaction:
+            conn.rollback()
         raise
     finally:
         conn.close()
