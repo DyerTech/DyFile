@@ -1,7 +1,7 @@
 import pytest
 from dyfile.core import initialize
 from dyfile.identity import (
-    bootstrap_owner, authenticate, authorize, create_invitation,
+    bootstrap_owner, create_tenant, authenticate, authorize, create_invitation,
     accept_invitation, revoke_membership, revoke_session, tenant_summary,
     AuthorizationDenied, InvalidCredentials, TenantError,
 )
@@ -57,3 +57,15 @@ def test_wrong_tenant_authentication_fails(library):
     tenant, _ = bootstrap_owner(library, "Workspace", "owner@example.com", PASSWORD)
     with pytest.raises(InvalidCredentials):
         authenticate(library, "not-the-tenant", "owner@example.com", PASSWORD)
+
+def test_owner_can_create_additional_isolated_tenant(library):
+    first_tenant, owner_id = bootstrap_owner(library, "Primary", "owner@example.com", PASSWORD)
+    owner_token = authenticate(library, first_tenant, "owner@example.com", PASSWORD)
+    second_tenant = create_tenant(library, owner_token, "Separate Workspace", 1024**3)
+    assert second_tenant != first_tenant
+    second_token = authenticate(library, second_tenant, "owner@example.com", PASSWORD)
+    second_principal = authorize(library, second_token, "tenant:read")
+    assert second_principal.tenant_id == second_tenant
+    assert second_principal.user_id == owner_id
+    with pytest.raises(InvalidCredentials):
+        authenticate(library, first_tenant, "another@example.com", PASSWORD)
