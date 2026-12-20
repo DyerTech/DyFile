@@ -3,7 +3,7 @@
 **Product:** DyFile (independent Dyer-Tech product)  
 **Build:** 002  
 **Originator:** Matt Dyer / Dyer-Tech  
-**Status:** implementation in progress; control-plane identity foundation committed, not yet a production multi-tenant storage service.
+**Status:** implementation in progress; tenant identity foundation and static DyView presentation shell committed, not yet a production multi-tenant storage service.
 
 ## Security order
 
@@ -72,7 +72,7 @@ Initial desktop target: Windows ARM64 Galaxy Book Pro, with x64 Windows and macO
 - Ownership transfer and break-glass policy.
 - Audit-chain signing and verification for tenant audit events.
 - API/service boundary with request-size, rate, replay, and origin protections.
-- DyView React/TypeScript desktop shell and native packaging.
+- DyView authenticated service integration, desktop packaging, and native packaging.
 - Search index, event model, and operational telemetry.
 - Automated isolation tests for IDOR, cross-tenant listing, object fetch, export, search, caches, invitations, and revoked sessions.
 - Windows ARM64 and Android physical acceptance.
