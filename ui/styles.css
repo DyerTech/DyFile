@@ -17,3 +17,12 @@
 .asset-row small{font-size:9px;color:var(--muted);white-space:nowrap}
 .audit-failed{color:#e77b7b!important}
 @media(max-width:720px){.top-actions{gap:8px}.top-actions .button{padding:8px;font-size:9px}.asset-row{align-items:flex-start;flex-direction:column;gap:5px}}
+
+.asset-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; }
+.asset-actions { display: flex; justify-content: flex-end; }
+.asset-export { padding: 7px 12px; font-size: 12px; }
+.asset-export:disabled { opacity: .55; cursor: wait; }
+@media (max-width: 640px) {
+  .asset-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .asset-row .asset-actions { grid-column: 2; }
+}
